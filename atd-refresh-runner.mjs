@@ -1,6 +1,6 @@
 const apiBaseUrl = requiredEnv("TIRESTREAM_API_BASE_URL").replace(/\/+$/, "");
 const refreshSecret = requiredEnv("ATD_REFRESH_TRIGGER_SECRET");
-const resendApiKey = requiredEnv("RESEND_API_KEY");
+const resendApiKey = process.env.RESEND_API_KEY?.trim() || "";
 const alertTo = requiredEnv("OWNER_NOTIFICATION_EMAIL");
 const alertFrom = requiredEnv("RESEND_FROM_EMAIL");
 const resendApiUrl =
@@ -107,6 +107,13 @@ while (Date.now() < deadline) {
 throw new Error(`Production ATD refresh did not finish within ${maxWaitMs}ms.`);
 
 async function sendFailureAlert(error) {
+  if (!resendApiKey) {
+    console.warn(
+      "Runner fallback alert skipped: RESEND_API_KEY is not configured; the app's Replit Resend failure email remains the alert path.",
+    );
+    return false;
+  }
+
   try {
     const failedAt = new Date().toISOString();
     const subject = "TireStream alert: ATD inventory refresh failed";
