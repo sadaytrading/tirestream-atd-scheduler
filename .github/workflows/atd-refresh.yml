@@ -1,0 +1,29 @@
+name: Daily ATD inventory refresh
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+      timezone: America/New_York
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-atd-inventory-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out the scheduler
+        uses: actions/checkout@v4
+      - name: Trigger and monitor the production refresh
+        run: node ./atd-refresh-runner.mjs
+        env:
+          TIRESTREAM_API_BASE_URL: https://tirestream.live
+          ATD_REFRESH_TRIGGER_SECRET: ${{ secrets.ATD_REFRESH_TRIGGER_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_NOTIFICATION_EMAIL: ${{ secrets.OWNER_NOTIFICATION_EMAIL }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
