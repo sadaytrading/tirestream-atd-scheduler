@@ -2,7 +2,27 @@ name: Daily ATD inventory refresh
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    # Start at 3:07 ET and check every 15 minutes until 5:22 ET. The runner
+    # triggers only if no refresh has started that Eastern calendar day.
+    - cron: "7 3 * * *"
+      timezone: America/New_York
+    - cron: "22 3 * * *"
+      timezone: America/New_York
+    - cron: "37 3 * * *"
+      timezone: America/New_York
+    - cron: "52 3 * * *"
+      timezone: America/New_York
+    - cron: "7 4 * * *"
+      timezone: America/New_York
+    - cron: "22 4 * * *"
+      timezone: America/New_York
+    - cron: "37 4 * * *"
+      timezone: America/New_York
+    - cron: "52 4 * * *"
+      timezone: America/New_York
+    - cron: "7 5 * * *"
+      timezone: America/New_York
+    - cron: "22 5 * * *"
       timezone: America/New_York
 
 permissions:
@@ -24,6 +44,7 @@ jobs:
         env:
           TIRESTREAM_API_BASE_URL: https://tirestream.live
           ATD_REFRESH_TRIGGER_SECRET: ${{ secrets.ATD_REFRESH_TRIGGER_SECRET }}
+          SCHEDULED_CRON: ${{ github.event.schedule }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_NOTIFICATION_EMAIL: ${{ secrets.OWNER_NOTIFICATION_EMAIL }}
           RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
